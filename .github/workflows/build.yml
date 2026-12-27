@@ -1,0 +1,42 @@
+
+name: Build Four Horsemen Update
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Extract ZIP
+        run: |
+          mkdir project
+          unzip -q fourhorsemen_github.zip -d project
+
+      - name: Build Mod
+        run: |
+          cd project
+          gradle build --stacktrace
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Four-Horsemen-Update
+          path: project/build/libs/*.jar
